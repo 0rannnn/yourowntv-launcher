@@ -128,6 +128,7 @@ public final class QuickSettingsActivity extends Activity {
         findViewById(R.id.scrim).setOnClickListener(v -> finish());
         View gear = findViewById(R.id.qsGear);
         gear.setOnClickListener(v -> open(listOf(SystemSettings.intent(this, Settings.ACTION_SETTINGS))));
+        findViewById(R.id.qsRestart).setOnClickListener(this::restartPressed);
 
         GridLayout tiles = findViewById(R.id.tiles);
         // vision: six to a row, in three labelled groups (placeTiles), so each group is one tidy row.
@@ -158,7 +159,8 @@ public final class QuickSettingsActivity extends Activity {
         // Fengmi / Formovie projectors: the manual keystone screen (Quick Adjustment, Fine Tuning, Reset).
         Intent keystone = new Intent(KEYSTONE_ACTION);
         if (hasKeystone == null) hasKeystone = getPackageManager().resolveActivity(keystone, 0) != null;
-        if (hasKeystone) {
+        // Only where the installer was told this is a projector (or, not told, where it has a keystone screen).
+        if (hasKeystone && Keystone.projectorMode(this, true)) {
             Intent auto = new Intent(AUTO_KEYSTONE_ACTION);
             if (getPackageManager().resolveActivity(auto, 0) == null) {
                 addTile(tiles, R.drawable.ic_keystone, getString(R.string.qs_keystone), null, listOf(keystone));
@@ -223,6 +225,7 @@ public final class QuickSettingsActivity extends Activity {
         }
         addSpotify(tiles);
         addAirPlay(tiles);
+        addKeystonePresets(tiles);
         addPairedDevices(tiles);
 
         // Language: switches the launcher between Hebrew and English; the panel rebuilds in the new language and
@@ -1209,6 +1212,151 @@ public final class QuickSettingsActivity extends Activity {
                     * state.getPlaybackSpeed());
         }
         progress.setProgress((int) Math.max(0, Math.min(1000, position * 1000 / duration)));
+    }
+
+    // ---- Restart -------------------------------------------------------------------------------------
+
+    private long restartArmedAt;
+
+    /**
+     * Restart beside the TV settings gear (Oran, 2026-12-04): a full restart of the TV. The first press arms it (the
+     * button turns on, "press again"), a second press within 4 seconds restarts. Apps cannot restart a TV themselves:
+     * the setup app does it through the TV's own ADB, which it already holds, and only for this launcher (it checks
+     * the request comes from here, by a PendingIntent only this app can make).
+     */
+    private void restartPressed(View button) {
+        long now = SystemClock.uptimeMillis();
+        if (now - restartArmedAt > 4000) {
+            restartArmedAt = now;
+            button.setActivated(true);
+            button.postDelayed(() -> {
+                if (SystemClock.uptimeMillis() - restartArmedAt >= 3900) button.setActivated(false);
+            }, 4000);
+            Toast.makeText(this, R.string.qs_restart_confirm, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        restartArmedAt = 0;
+        button.setActivated(false);
+        try {
+            getPackageManager().getPackageInfo("com.gathin.kit", 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            Toast.makeText(this, R.string.qs_restart_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        android.app.PendingIntent auth = android.app.PendingIntent.getBroadcast(this, 0,
+                new Intent("com.gathin.tvhome.AUTH").setPackage(getPackageName()),
+                android.app.PendingIntent.FLAG_IMMUTABLE);
+        sendBroadcast(new Intent("com.gathin.kit.action.REBOOT").setPackage("com.gathin.kit").putExtra("auth", auth));
+        Toast.makeText(this, R.string.qs_restart_now, Toast.LENGTH_LONG).show();
+    }
+
+    // ---- Keystone presets ----------------------------------------------------------------------------
+
+    private static final int PRESETS = 3;
+
+    /**
+     * Keystone presets (Oran, 2026-12-04): three slots for the projector's corner positions, for the places it gets
+     * set up in. An empty slot saves the corners as they are now; a saved one puts them back; holding OK on a saved
+     * one saves over it. Only on projectors whose keystone this app can read (Keystone), and in projector mode.
+     */
+    private void addKeystonePresets(GridLayout tiles) {
+        if (!Boolean.TRUE.equals(hasKeystone) || !Keystone.projectorMode(this, true)) return;
+        new Thread(() -> {
+            boolean ok = Keystone.read(this) != null;
+            if (ok) runOnUiThread(() -> {
+                if (!isFinishing()) showKeystonePresets(tiles);
+            });
+        }, "keystone-presets").start();
+    }
+
+    private void showKeystonePresets(GridLayout tiles) {
+        android.content.SharedPreferences prefs = getSharedPreferences("keystone", MODE_PRIVATE);
+        boolean hebrew = HebrewFont.hebrew(this);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        List<View> slots = new ArrayList<>();
+        for (int i = 1; i <= PRESETS; i++) {
+            int n = i;
+            LinearLayout slot = new LinearLayout(this);
+            slot.setOrientation(LinearLayout.VERTICAL);
+            slot.setGravity(Gravity.CENTER);
+            slot.setBackgroundResource(vision ? R.drawable.vision_row_bg : R.drawable.pill_bg);
+            slot.setPadding(dp(6), dp(7), dp(6), dp(7));
+            slot.setFocusable(true);
+            slot.setClickable(true);
+            slot.setId(View.generateViewId());
+            TextView name = mediaText(13, R.drawable.pill_text, R.font.outfit_medium);
+            name.setGravity(Gravity.CENTER);
+            name.setText(getString(R.string.qs_preset, n));
+            TextView hint = mediaText(10, R.drawable.vision_text_dim, R.font.outfit_regular);
+            hint.setGravity(Gravity.CENTER);
+            slot.addView(name);
+            slot.addView(hint);
+            Runnable show = () -> {
+                boolean saved = prefs.getString("p" + n, null) != null;
+                hint.setText(saved ? R.string.qs_preset_saved : R.string.qs_preset_empty);
+                slot.setActivated(saved);
+            };
+            show.run();
+            Runnable save = () -> new Thread(() -> {
+                android.graphics.Point[] now = Keystone.read(this);
+                runOnUiThread(() -> {
+                    if (now == null) {
+                        Toast.makeText(this, R.string.qs_preset_failed, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    prefs.edit().putString("p" + n, Keystone.encode(now)).apply();
+                    show.run();
+                    Toast.makeText(this, getString(R.string.qs_preset_stored, n), Toast.LENGTH_SHORT).show();
+                });
+            }).start();
+            slot.setOnClickListener(v -> {
+                android.graphics.Point[] stored = Keystone.decode(prefs.getString("p" + n, null));
+                if (stored == null) {
+                    save.run();
+                    return;
+                }
+                new Thread(() -> {
+                    boolean ok = Keystone.write(this, stored);
+                    runOnUiThread(() -> Toast.makeText(this, ok ? getString(R.string.qs_preset_applied, n)
+                            : getString(R.string.qs_preset_failed), Toast.LENGTH_SHORT).show());
+                }).start();
+            });
+            slot.setOnLongClickListener(v -> {
+                save.run();
+                return true;
+            });
+            slots.add(slot);
+        }
+        if (hebrew) java.util.Collections.reverse(slots);
+        for (int i = 0; i < slots.size(); i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.setMarginStart(dp(8));
+            row.addView(slots.get(i), lp);
+        }
+        if (vision) {
+            LinearLayout box = findViewById(R.id.visionKeystone);
+            TextView header = new TextView(this);
+            header.setText(R.string.qs_keystone_presets);
+            header.setTextColor(getColor(R.color.vision_text));
+            header.setAlpha(0.6f);
+            header.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+            header.setTypeface(UiFont.get(this, R.string.font_medium));
+            header.setLetterSpacing(0.04f);
+            header.setGravity(hebrew ? Gravity.RIGHT : Gravity.LEFT);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            hlp.setMargins(dp(10), dp(6), dp(10), dp(4));
+            box.addView(header, hlp);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.setMargins(dp(4), 0, dp(4), dp(2));
+            box.addView(row, rlp);
+            box.setVisibility(View.VISIBLE);
+        } else {
+            addSection(tiles, getString(R.string.qs_keystone_presets));
+            tiles.addView(row, fullWidth());
+        }
     }
 
     // ---- AirPlay ---------------------------------------------------------------------------------------

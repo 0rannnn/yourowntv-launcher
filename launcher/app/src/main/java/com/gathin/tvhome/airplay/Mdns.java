@@ -93,7 +93,13 @@ final class Mdns {
                     pause(5000);
                     continue;
                 }
-                serve(nif);
+                try {
+                    serve(nif);
+                } catch (Exception e) {
+                    // Wi-Fi went away under us (standby, a reconnect: sendto EPERM); wait and start over.
+                    if (!closed) Log.i(TAG, "mDNS paused: " + e);
+                    pause(5000);
+                }
             }
         } catch (Exception e) {
             if (!closed) Log.w(TAG, "mDNS stopped", e);

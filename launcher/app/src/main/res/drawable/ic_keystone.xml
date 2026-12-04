@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Icon: keystone. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp" android:height="22dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M5.2,5h13.6l3.2,14H2L5.2,5zM6.8,7l-2.3,10h15l-2.3,-10H6.8z" />
+        android:fillAlpha="0.3"
+        android:pathData="M6.2,5.2L17.8,5.2L21.2,18.8L2.8,18.8z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M6.2,5.2L17.8,5.2L21.2,18.8L2.8,18.8z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4.3,5.2a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM15.9,5.2a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM19.3,18.8a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM0.9,18.8a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0z" />
 </vector>

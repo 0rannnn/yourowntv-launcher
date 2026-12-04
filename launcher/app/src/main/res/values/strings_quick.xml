@@ -27,7 +27,7 @@
     <string name="qs_lang_hebrew" translatable="false">עברית</string>
     <string name="qs_lang_english" translatable="false">English</string>
     <string name="qs_close">Close</string>
-    <string name="qs_fix">Troubleshoot</string>
+    <string name="qs_fix">Fix issues</string>
     <string name="update_notice">New version installed · %1$s</string>
     <string name="qs_fix_title">Troubleshooting</string>
     <string name="qs_fix_ts_on">✓ Tailscale connected: %1$s</string>
@@ -75,4 +75,17 @@
     <string name="qs_airplay_off">Off · press OK to turn on</string>
     <string name="qs_airplay_starting">Starting…</string>
     <string name="airplay_connecting">Connecting…</string>
+    <!-- Restart (QuickSettingsActivity.restartPressed): the whole TV, after a second press. -->
+    <string name="qs_restart">Restart</string>
+    <string name="qs_restart_confirm">Press again to restart the TV</string>
+    <string name="qs_restart_now">Restarting…</string>
+    <string name="qs_restart_unavailable">Restart needs the setup app (FormovieKit) on this TV</string>
+    <!-- Keystone presets (Keystone): saved corner positions, one press to put back. -->
+    <string name="qs_keystone_presets">Keystone presets</string>
+    <string name="qs_preset">Preset %1$d</string>
+    <string name="qs_preset_empty">Empty · OK saves</string>
+    <string name="qs_preset_saved">OK applies</string>
+    <string name="qs_preset_stored">Saved to preset %1$d · hold OK to save again</string>
+    <string name="qs_preset_applied">Preset %1$d applied</string>
+    <string name="qs_preset_failed">The projector did not take the preset</string>
 </resources>

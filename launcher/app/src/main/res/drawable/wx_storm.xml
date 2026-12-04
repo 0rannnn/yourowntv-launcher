@@ -1,9 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Weather: thunderstorm. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Weather: storm. Drawn by design/make_icons.py; edit there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="36dp" android:height="36dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#FF9AA6B8"
-        android:pathData="M12,30h22a8,8 0,0 0,1.2 -15.9A11,11 0,0 0,14.4 12.6,9 9,0 0,0 12,30z" />
-    <path android:fillColor="#FFFFD23F" android:pathData="M25,28l-7,10h5l-2,8 9,-12h-5.5l2.5,-6z" />
+    <group android:translateX="7" android:translateY="6" android:scaleX="1.05" android:scaleY="1.05">
+        <path android:pathData="M7,20H25a7,7 0 0 0 0.9,-13.94A9.5,9.5 0 0 0 8.4,6.2A7,7 0 0 0 7,20z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16" android:startY="0" android:endX="16" android:endY="20"
+                android:startColor="#FFB9C2D0" android:endColor="#FF5F6A7E" />
+        </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:strokeAlpha="0.35"
+            android:pathData="M8,17.6H24" />
+    </group>
+    <path android:strokeColor="#FFFFC21A"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M25.5,26L18,36.5h5.5L20.5,45 30.5,33h-5.8l3.6,-7z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="26" android:endX="0" android:endY="45"
+                android:startColor="#FFFFEA6A" android:endColor="#FFFFA800" />
+        </aapt:attr>
+    </path>
+    <group android:translateX="11" android:translateY="31" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M2.2,0L0.3,5.2a2,2 0 1 0 3.7,1.4L4.6,0.6z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="8"
+                android:startColor="#FF8FD0FF" android:endColor="#FF2C86EE" />
+        </aapt:attr>
+        </path>
+    </group>
+    <group android:translateX="33" android:translateY="31" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M2.2,0L0.3,5.2a2,2 0 1 0 3.7,1.4L4.6,0.6z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="8"
+                android:startColor="#FF8FD0FF" android:endColor="#FF2C86EE" />
+        </aapt:attr>
+        </path>
+    </group>
 </vector>

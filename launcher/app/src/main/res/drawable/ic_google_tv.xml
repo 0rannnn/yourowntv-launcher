@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Google TV (quick panel tile, opens the TV's own Google TV home on purpose): a TV with a play mark. -->
+<!-- Icon: google tv. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp" android:height="22dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M4,4h16a2,2 0,0 1,2 2v10a2,2 0,0 1,-2 2h-6v1.5h3v1.5h-10v-1.5h3v-1.5h-6a2,2 0,0 1,-2 -2v-10a2,2 0,0 1,2 -2zM4,6v10h16v-10zM10,8.2l5,2.8 -5,2.8z" />
+        android:fillAlpha="0.3"
+        android:pathData="M4.2,3.6h15.6a2.2,2.2 0 0 1 2.2,2.2v9.6a2.2,2.2 0 0 1 -2.2,2.2h-15.6a2.2,2.2 0 0 1 -2.2,-2.2v-9.6a2.2,2.2 0 0 1 2.2,-2.2z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4.5,4.5h15a1.6,1.6 0 0 1 1.6,1.6v9a1.6,1.6 0 0 1 -1.6,1.6h-15a1.6,1.6 0 0 1 -1.6,-1.6v-9a1.6,1.6 0 0 1 1.6,-1.6z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M10.2,8.1v5l4.3,-2.5z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M8,20.6h8" />
 </vector>

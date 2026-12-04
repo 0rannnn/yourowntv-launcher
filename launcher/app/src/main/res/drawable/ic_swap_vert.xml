@@ -1,9 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material "swap_vert": two opposed arrows, for the reorder button. Tinted by the pill's text colour. -->
+<!-- Icon: swap vert. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp" android:height="22dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M16,17.01V10h-2v7.01h-3L15,21l4,-3.99h-3zM9,3L5,6.99h3V14h2V6.99h3L9,3z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M8,20.2V7.4" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M8,3.6L11.3,8L4.7,8z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:strokeAlpha="0.55"
+        android:pathData="M16,3.8V16.6" />
+    <path android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M16,20.4L12.7,16L19.3,16z" />
 </vector>

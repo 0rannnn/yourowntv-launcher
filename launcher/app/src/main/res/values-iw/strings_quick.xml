@@ -67,4 +67,15 @@
     <string name="qs_airplay_off">כבוי · OK להפעלה</string>
     <string name="qs_airplay_starting">מופעל…</string>
     <string name="airplay_connecting">מתחבר…</string>
+    <string name="qs_restart">הפעלה מחדש</string>
+    <string name="qs_restart_confirm">לחצו שוב כדי להפעיל מחדש את הטלוויזיה</string>
+    <string name="qs_restart_now">מפעיל מחדש…</string>
+    <string name="qs_restart_unavailable">להפעלה מחדש צריך את אפליקציית ההתקנה בטלוויזיה</string>
+    <string name="qs_keystone_presets">פריסטים לתיקון טרפז</string>
+    <string name="qs_preset">פריסט %1$d</string>
+    <string name="qs_preset_empty">ריק · OK לשמירה</string>
+    <string name="qs_preset_saved">OK להחלה</string>
+    <string name="qs_preset_stored">נשמר בפריסט %1$d · לחיצה ארוכה שומרת מחדש</string>
+    <string name="qs_preset_applied">פריסט %1$d הוחל</string>
+    <string name="qs_preset_failed">המקרן לא קיבל את הפריסט</string>
 </resources>

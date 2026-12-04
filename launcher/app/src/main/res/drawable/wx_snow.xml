@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Weather: snow. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Weather: snow. Drawn by design/make_icons.py; edit there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="36dp" android:height="36dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#FFDCE3EE"
-        android:pathData="M12,30h22a8,8 0,0 0,1.2 -15.9A11,11 0,0 0,14.4 12.6,9 9,0 0,0 12,30z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M15,37a2.2,2.2 0,1 0,0.01 0z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M24,40a2.2,2.2 0,1 0,0.01 0z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M33,37a2.2,2.2 0,1 0,0.01 0z" />
+    <group android:translateX="7" android:translateY="8" android:scaleX="1.05" android:scaleY="1.05">
+        <path android:pathData="M7,20H25a7,7 0 0 0 0.9,-13.94A9.5,9.5 0 0 0 8.4,6.2A7,7 0 0 0 7,20z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16" android:startY="0" android:endX="16" android:endY="20"
+                android:startColor="#FFFFFFFF" android:endColor="#FFC9D3E2" />
+        </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:strokeAlpha="0.35"
+            android:pathData="M8,17.6H24" />
+    </group>
+    <path android:strokeColor="#FFCFEBFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M19,38L11,38M17,41.46L13,34.54M13,41.46L17,34.54M37,38L29,38M35,41.46L31,34.54M31,41.46L35,34.54" />
+    <path android:fillColor="#FFCFEBFF"
+        android:pathData="M22.2,41a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0z" />
 </vector>

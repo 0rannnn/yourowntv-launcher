@@ -5,38 +5,39 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp"
     android:focusable="true"
     android:clickable="true">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:padding="14dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="9dp"
         android:background="@drawable/vision_toggle_bg"
         android:tint="@drawable/pill_text"
         android:duplicateParentState="true"
         android:contentDescription="@null" />
 
-    <!-- Long names ("Accessibility", a Wi-Fi network's name) shrink to fit the column instead of being cut off. -->
+    <!-- One size for every name: a long one ("Troubleshooting", a Wi-Fi network's name) takes a second line rather
+         than shrinking or being cut (Oran, 2026-12-04: "tidy, nothing cut"). -->
     <TextView
         android:id="@+id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:paddingStart="2dp"
-        android:paddingEnd="2dp"
+        android:layout_marginTop="4dp"
+        android:paddingStart="1dp"
+        android:paddingEnd="1dp"
         android:gravity="center"
         android:textColor="@color/vision_text"
-        android:textSize="12sp"
+        android:textSize="11sp"
+        android:lineSpacingMultiplier="0.92"
         android:fontFamily="@string/font_medium"
-        android:maxLines="1"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="9sp"
-        android:autoSizeMaxTextSize="12sp"
-        android:autoSizeStepGranularity="0.5sp" />
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:breakStrategy="simple"
+        android:hyphenationFrequency="none" />
 
     <TextView
         android:id="@+id/status"
@@ -47,11 +48,9 @@
         android:gravity="center"
         android:textColor="@color/vision_text"
         android:textSize="10sp"
+        android:alpha="0.75"
         android:fontFamily="@string/font_body"
         android:maxLines="1"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="8sp"
-        android:autoSizeMaxTextSize="10sp"
-        android:autoSizeStepGranularity="0.5sp"
+        android:ellipsize="end"
         android:visibility="gone" />
 </LinearLayout>

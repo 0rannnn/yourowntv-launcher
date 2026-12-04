@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Weather: fog. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Weather: fog. Drawn by design/make_icons.py; edit there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="36dp" android:height="36dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#FFDCE3EE"
-        android:pathData="M12,26h22a8,8 0,0 0,1.2 -15.9A11,11 0,0 0,14.4 8.6,9 9,0 0,0 12,26z" />
-    <path android:fillColor="#B3DCE3EE" android:pathData="M8,31h32v3H8z" />
-    <path android:fillColor="#80DCE3EE" android:pathData="M12,37h26v3H12z" />
+    <group android:translateX="7" android:translateY="6" android:scaleX="1.05" android:scaleY="1.05">
+        <path android:pathData="M7,20H25a7,7 0 0 0 0.9,-13.94A9.5,9.5 0 0 0 8.4,6.2A7,7 0 0 0 7,20z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16" android:startY="0" android:endX="16" android:endY="20"
+                android:startColor="#FFE6EBF2" android:endColor="#FF9EA9BB" />
+        </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:strokeAlpha="0.35"
+            android:pathData="M8,17.6H24" />
+    </group>
+    <path android:strokeColor="#FFD3DAE5"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:strokeAlpha="0.75"
+        android:pathData="M7,33H33M13,38.5H41M9,44H29" />
 </vector>

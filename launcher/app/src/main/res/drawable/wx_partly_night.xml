@@ -1,10 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Weather: partly cloudy, night. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Weather: partly night. Drawn by design/make_icons.py; edit there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="36dp" android:height="36dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#FFFFE7A3"
-        android:pathData="M24,5C16.5,5.8 11,12.2 11,19.8S17,33.5 24.6,33.5c3.2,0 6.2,-1.1 8.5,-3C23.8,30.4 17,24.1 17,16c0,-4.7 2.7,-9 7,-11z" />
-    <path android:fillColor="#FFF2F5FA"
-        android:pathData="M18,42h20a7,7 0,0 0,1 -13.9A9.5,9.5 0,0 0,20.6 27,7.5 7.5,0 0,0 18,42z" />
+    <path android:pathData="M27.07,19.83A9.5,9.5 0 1 1 17.03,7.55A8.07,8.07 0 0 0 27.07,19.83z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="8.5" android:startY="7.5" android:endX="27.5" android:endY="26.5"
+                android:startColor="#FFFFF6D6" android:endColor="#FFE3BC52" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFB08A2E"
+        android:fillAlpha="0.35"
+        android:pathData="M12.21,19.38a1.52,1.52 0 1,0 3.04,0a1.52,1.52 0 1,0 -3.04,0zM16.01,22.89a1.04,1.04 0 1,0 2.09,0a1.04,1.04 0 1,0 -2.09,0z" />
+    <group android:translateX="13" android:translateY="22" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M7,20H25a7,7 0 0 0 0.9,-13.94A9.5,9.5 0 0 0 8.4,6.2A7,7 0 0 0 7,20z">
+            <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16" android:startY="0" android:endX="16" android:endY="20"
+                android:startColor="#FFFFFFFF" android:endColor="#FFC9D3E2" />
+        </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:strokeAlpha="0.35"
+            android:pathData="M8,17.6H24" />
+    </group>
 </vector>

@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AirPlay: a screen with a triangle under it (Material Icons "airplay", Apache 2.0). -->
+<!-- Icon: airplay. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp" android:height="22dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M6,22h12l-6,-6zM21,3L3,3c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h4v-2L3,17L3,5h18v12h-4v2h4c1.1,0 2,-0.9 2,-2L23,5c0,-1.1 -0.9,-2 -2,-2z" />
+        android:fillAlpha="0.3"
+        android:pathData="M5.2,4h13.6a2.2,2.2 0 0 1 2.2,2.2v9a2.2,2.2 0 0 1 -2.2,2.2h-13.6a2.2,2.2 0 0 1 -2.2,-2.2v-9a2.2,2.2 0 0 1 2.2,-2.2z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M7.6,17.4H5.2a2.2,2.2 0 0 1 -2.2,-2.2V6.2A2.2,2.2 0 0 1 5.2,4h13.6a2.2,2.2 0 0 1 2.2,2.2v9a2.2,2.2 0 0 1 -2.2,2.2h-2.4" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:strokeAlpha="0.55"
+        android:pathData="M9.2,11.6a4,4 0 0 1 5.6,0" />
+    <path android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12,14.3l4.8,6H7.2z" />
 </vector>

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Icon: play pause. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M3,5v14l8,-7zM14,5h3v14h-3zM19,5h3v14h-3z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4,6v12l8.4,-6z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M15.4,5.6h0.5a1.1,1.1 0 0 1 1.1,1.1v10.6a1.1,1.1 0 0 1 -1.1,1.1h-0.5a1.1,1.1 0 0 1 -1.1,-1.1v-10.6a1.1,1.1 0 0 1 1.1,-1.1zM20,5.6h0.5a1.1,1.1 0 0 1 1.1,1.1v10.6a1.1,1.1 0 0 1 -1.1,1.1h-0.5a1.1,1.1 0 0 1 -1.1,-1.1v-10.6a1.1,1.1 0 0 1 1.1,-1.1z" />
 </vector>

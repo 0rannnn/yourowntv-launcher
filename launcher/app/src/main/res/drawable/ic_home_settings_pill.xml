@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Icon: home settings pill. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp" android:height="22dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M12,3L2,12H5V21H10V15H14V21H19V12H22Z" />
+        android:fillAlpha="0.3"
+        android:pathData="M5.3,10.3L12,4.6l6.7,5.7V20.2H5.3z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M16.1,4.2h1.3a0.5,0.5 0 0 1 0.5,0.5v3.4a0.5,0.5 0 0 1 -0.5,0.5h-1.3a0.5,0.5 0 0 1 -0.5,-0.5v-3.4a0.5,0.5 0 0 1 0.5,-0.5z" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M2.8,11.6L12,3.7l9.2,7.9" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M5.4,10.4V20.3H18.6V10.4" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M11.1,13.8h1.8a1.1,1.1 0 0 1 1.1,1.1v4.3a1.1,1.1 0 0 1 -1.1,1.1h-1.8a1.1,1.1 0 0 1 -1.1,-1.1v-4.3a1.1,1.1 0 0 1 1.1,-1.1z" />
 </vector>

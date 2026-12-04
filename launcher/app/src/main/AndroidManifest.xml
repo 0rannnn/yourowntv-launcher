@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- AirPlay: keeps Wi-Fi out of power saving while a phone streams (less stutter and delay). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Keystone presets on Fengmi / Formovie projectors (Keystone): their keystone service asks for this; it is a
+         normal permission, granted at install, and unknown (ignored) on every other TV. -->
+    <uses-permission android:name="fengmi.permission.MANAGE_PROJECTOR" />
     <!-- AirPlay: lets the app's own mDNS responder (airplay/Mdns) hear the phones' queries over Wi-Fi. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
@@ -47,6 +50,8 @@
         </intent>
         <!-- Quick settings: Spotify's media library service and media button receiver, to resume playback. -->
         <package android:name="com.spotify.tv.android" />
+        <!-- Keystone presets: Fengmi's binder provider (Keystone). -->
+        <package android:name="com.fengmi.platform" />
         <!-- Quick settings: the projector's manual keystone screen (Fengmi / Formovie). -->
         <intent>
             <action android:name="com.fengmi.projector.imaging.action.START_KEYSTONE" />
@@ -269,6 +274,16 @@
             android:permission="android.permission.WRITE_SECURE_SETTINGS">
             <intent-filter>
                 <action android:name="com.gathin.tvhome.GUARD" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Test hooks for the computer (adb shell has WRITE_SECURE_SETTINGS; apps don't); see ShellHooks. -->
+        <receiver
+            android:name=".ShellHooks"
+            android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.SHELL" />
             </intent-filter>
         </receiver>
 

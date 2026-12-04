@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two controller halves side by side, the corner mark of switch_home. -->
+<!-- Icon: joycons. Drawn by design/make_icons.py; edit there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M10.5,2H8C5.24,2 3,4.24 3,7v10c0,2.76 2.24,5 5,5h2.5V2zM7.75,10.5c-0.97,0 -1.75,-0.78 -1.75,-1.75S6.78,7 7.75,7 9.5,7.78 9.5,8.75 8.72,10.5 7.75,10.5z" />
+        android:fillType="evenOdd"
+        android:pathData="M10.6,2.4H8.2a5.2,5.2 0 0 0 -5.2,5.2v8.8a5.2,5.2 0 0 0 5.2,5.2h2.4zM5.1,8.6a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0z" />
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M13.5,2H16c2.76,0 5,2.24 5,5v10c0,2.76 -2.24,5 -5,5h-2.5V2zM16.25,17c-0.97,0 -1.75,-0.78 -1.75,-1.75s0.78,-1.75 1.75,-1.75 1.75,0.78 1.75,1.75S17.22,17 16.25,17z" />
+        android:fillAlpha="0.55"
+        android:pathData="M13.4,2.4h2.4a5.2,5.2 0 0 1 5.2,5.2v8.8a5.2,5.2 0 0 1 -5.2,5.2h-2.4z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M15.3,15.4a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M16.2,6.9a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0zM14.4,8.7a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0zM18,8.7a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0zM16.2,10.5a0.9,0.9 0 1,0 1.8,0a0.9,0.9 0 1,0 -1.8,0z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M6.2,15h1.4a0.4,0.4 0 0 1 0.4,0.4v0.1a0.4,0.4 0 0 1 -0.4,0.4h-1.4a0.4,0.4 0 0 1 -0.4,-0.4v-0.1a0.4,0.4 0 0 1 0.4,-0.4zM6.85,14.35h0.1a0.4,0.4 0 0 1 0.4,0.4v1.4a0.4,0.4 0 0 1 -0.4,0.4h-0.1a0.4,0.4 0 0 1 -0.4,-0.4v-1.4a0.4,0.4 0 0 1 0.4,-0.4z" />
 </vector>
