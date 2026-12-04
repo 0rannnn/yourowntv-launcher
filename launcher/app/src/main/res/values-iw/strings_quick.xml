@@ -62,4 +62,9 @@
     <string name="qs_section_connect">חיבורים</string>
     <string name="qs_section_home">מסך הבית</string>
     <string name="qs_section_tools">כלים</string>
+    <string name="qs_airplay_ready">מוכן · בחרו “%1$s” בשיקוף מסך</string>
+    <string name="qs_airplay_showing">מציג את %1$s</string>
+    <string name="qs_airplay_off">כבוי · OK להפעלה</string>
+    <string name="qs_airplay_starting">מופעל…</string>
+    <string name="airplay_connecting">מתחבר…</string>
 </resources>

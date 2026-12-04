@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Only for the header's weather (HeaderExtras): Open-Meteo, with weather_lat/weather_lon in the theme. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- AirPlay: keeps Wi-Fi out of power saving while a phone streams (less stutter and delay). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- AirPlay: lets the app's own mDNS responder (airplay/Mdns) hear the phones' queries over Wi-Fi. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
          runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
          FINE" rule does not apply here. -->
@@ -194,6 +198,16 @@
                 <data android:scheme="market" android:host="launch" />
             </intent-filter>
         </activity>
+
+        <!-- AirPlay screen mirroring (airplay/AirPlay): the phone's screen, opened when mirroring starts. -->
+        <activity
+            android:name=".airplay.AirPlayActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.gathin.tvhome.airplay"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
         <!-- The same clock, started by Home itself after home_idle_clock_minutes without input. -->
         <activity

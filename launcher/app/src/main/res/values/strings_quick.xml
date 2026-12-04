@@ -68,4 +68,11 @@
     <string name="qs_section_connect">Connections</string>
     <string name="qs_section_home">Home screen</string>
     <string name="qs_section_tools">Tools</string>
+    <!-- AirPlay (airplay/AirPlay): the panel's AirPlay section and the mirroring screen. -->
+    <string name="qs_airplay" translatable="false">AirPlay</string>
+    <string name="qs_airplay_ready">Ready · pick “%1$s” in Screen Mirroring</string>
+    <string name="qs_airplay_showing">Showing %1$s</string>
+    <string name="qs_airplay_off">Off · press OK to turn on</string>
+    <string name="qs_airplay_starting">Starting…</string>
+    <string name="airplay_connecting">Connecting…</string>
 </resources>

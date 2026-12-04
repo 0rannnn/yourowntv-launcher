@@ -290,15 +290,30 @@ final class VolumeHold {
         main.postDelayed(repeat, EXTERNAL_DELAY_MS);
     }
 
-    /** A held key with a WiiM on the network: its volume set directly, faster the longer the key is held. */
+    /** Held this long, a press becomes a ramp on the curve (a tap is one meter step). */
+    static final long CURVE_HOLD_MS = 450;
+    /** After the last set, the exact level is set again at these times: the TV's own CEC steps for the press land late. */
+    static final long[] RESET_MS = {900, 1800};
+
+    /**
+     * A press with a WiiM on the network (VolumeCurve): one meter step at once, set exactly over the network on the
+     * louder curve; held, a ramp in meter steps, faster the longer the key is held.
+     */
     private void pressNetwork(int direction, String wiim) {
         heldKey = direction;
         long startedAt = SystemClock.uptimeMillis();
         int sign = direction == AudioManager.ADJUST_RAISE ? 1 : -1;
+        int first = VolumeCurve.next(sign, percent(earlierLevel >= 0 ? earlierLevel : level()));
+        if (!setCurve(wiim, first)) {
+            WiimLink.lost();
+            release();
+            return;
+        }
+        VolumeCurve.log("press " + (sign > 0 ? "+" : "-") + ": meter " + first + " -> WiiM " + VolumeCurve.toDevice(first));
         repeat = new Runnable() {
-            private int target = -1;
+            private int target = first;
             private float owed;
-            private long lastAt;
+            private long lastAt = -1;
 
             @Override
             public void run() {
@@ -308,15 +323,7 @@ final class VolumeHold {
                     release();
                     return;
                 }
-                if (target < 0) {
-                    target = WiimLink.volume(wiim);   // where the press (and the TV's own first step) left it
-                    if (target < 0) {
-                        WiimLink.lost();
-                        release();
-                        return;
-                    }
-                    lastAt = now;
-                }
+                if (lastAt < 0) lastAt = now;
                 owed += rampRate(now - startedAt) * (now - lastAt) / 1000f;
                 lastAt = now;
                 int steps = (int) owed;
@@ -329,18 +336,58 @@ final class VolumeHold {
                     }
                     // The request itself takes ~150 ms (this thread waits for it): the ramp's natural tick.
                     if (heldKey != direction) return;
-                    if (!WiimLink.setVolume(wiim, next)) {
+                    if (!setCurve(wiim, next)) {
                         WiimLink.lost();
                         release();
                         return;
                     }
                     target = next;
-                    VolumeMeter.shown(target);
                 }
                 main.postDelayed(this, 40);
             }
         };
-        main.postDelayed(repeat, NETWORK_DELAY_MS);
+        main.postDelayed(repeat, CURVE_HOLD_MS);
+    }
+
+    /** The meter number shown and the WiiM set to it on the curve; the exact level set again once the TV's steps land. */
+    private boolean setCurve(String wiim, int display) {
+        VolumeCurve.intend(display);
+        VolumeMeter.shown(display);
+        if (!WiimLink.setVolume(wiim, VolumeCurve.toDevice(display))) return false;
+        main.removeCallbacks(settle);
+        settleWiim = wiim;
+        settleTries = 0;
+        main.postDelayed(settle, RESET_MS[0]);
+        return true;
+    }
+
+    private volatile String settleWiim;
+    private int settleTries;
+    /** The WiiM back on the curve's level if the TV's own CEC step for the press moved it after ours. */
+    private final Runnable settle = new Runnable() {
+        @Override
+        public void run() {
+            String wiim = settleWiim;
+            int display = VolumeCurve.intended();
+            if (wiim == null || display < 0 || heldKey != 0) return;   // a hold sets its own levels
+            int want = VolumeCurve.toDevice(display);
+            int now = WiimLink.volume(wiim);
+            if (now >= 0 && now != want) {
+                WiimLink.setVolume(wiim, want);
+                VolumeCurve.log("settle: WiiM " + now + " -> " + want);
+            }
+            if (++settleTries < RESET_MS.length) main.postDelayed(this, RESET_MS[settleTries] - RESET_MS[settleTries - 1]);
+        }
+    };
+
+    /** A stream level as 0-100. */
+    private int percent(int streamLevel) {
+        try {
+            int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            return max > 0 ? Math.round(streamLevel * 100f / max) : streamLevel;
+        } catch (RuntimeException e) {
+            return streamLevel;
+        }
     }
 
     private void release() {

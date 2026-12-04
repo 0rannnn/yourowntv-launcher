@@ -436,6 +436,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
+        // AirPlay too where the remote's helper service is not running (it starts it otherwise).
+        com.gathin.tvhome.airplay.AirPlay.startIfEnabled(this);
         // The person's photos are a theme of their own (themes/images): made, or brought up to date, before the theme
         // in use is read.
         ImagesTheme.ensure(this);

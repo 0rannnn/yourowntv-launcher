@@ -46,6 +46,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import com.gathin.tvhome.airplay.AirPlay;
+
 import java.util.Map;
 import java.util.Set;
 
@@ -220,6 +222,7 @@ public final class QuickSettingsActivity extends Activity {
                     !HomeToggles.navMuted(this), on -> HomeToggles.setNavMuted(this, !on));
         }
         addSpotify(tiles);
+        addAirPlay(tiles);
         addPairedDevices(tiles);
 
         // Language: switches the launcher between Hebrew and English; the panel rebuilds in the new language and
@@ -903,6 +906,7 @@ public final class QuickSettingsActivity extends Activity {
     @Override
     protected void onDestroy() {
         ticker.removeCallbacksAndMessages(null);
+        if (airplayListener != null) AirPlay.get(this).removeListener(airplayListener);
         if (following != null && followCallback != null) following.unregisterCallback(followCallback);
         for (int profile : PROFILES) {
             BluetoothProfile proxy = proxies.get(profile);
@@ -1205,6 +1209,93 @@ public final class QuickSettingsActivity extends Activity {
                     * state.getPlaybackSpeed());
         }
         progress.setProgress((int) Math.max(0, Math.min(1000, position * 1000 / duration)));
+    }
+
+    // ---- AirPlay ---------------------------------------------------------------------------------------
+
+    /** Updates the AirPlay row while the panel is open (a phone connects, the receiver starts). */
+    private AirPlay.Listener airplayListener;
+
+    /**
+     * AirPlay in its own section under the Spotify player (Oran, 2026-12-04): a row with the AirPlay badge, the
+     * receiver's state on its second line (ready under which name, or the phone showing now). OK switches the
+     * receiver on or off; the panel stays open.
+     */
+    private void addAirPlay(GridLayout tiles) {
+        AirPlay airplay = AirPlay.get(this);
+        View row;
+        ImageView icon;
+        TextView status;
+        if (vision) {
+            LinearLayout media = findViewById(R.id.visionMedia);
+            TextView header = new TextView(this);
+            header.setText(R.string.qs_airplay);
+            header.setTextColor(getColor(R.color.vision_text));
+            header.setAlpha(0.6f);
+            header.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+            header.setTypeface(UiFont.get(this, R.string.font_medium));
+            header.setLetterSpacing(0.04f);
+            header.setGravity(HebrewFont.hebrew(this) ? Gravity.RIGHT : Gravity.LEFT);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            hlp.topMargin = dp(media.getChildCount() > 0 ? 20 : 0);
+            hlp.leftMargin = hlp.rightMargin = dp(6);
+            media.addView(header, hlp);
+
+            LinearLayout line = new LinearLayout(this);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setBackgroundResource(R.drawable.vision_row_bg);
+            line.setPadding(dp(6), dp(6), dp(10), dp(6));
+            line.setFocusable(true);
+            line.setClickable(true);
+            line.setId(View.generateViewId());
+            icon = new ImageView(this);
+            icon.setImageResource(R.drawable.ic_airplay);
+            icon.setPadding(dp(11), dp(11), dp(11), dp(11));
+            line.addView(icon, new LinearLayout.LayoutParams(dp(46), dp(46)));
+            LinearLayout lines = new LinearLayout(this);
+            lines.setOrientation(LinearLayout.VERTICAL);
+            lines.setDuplicateParentStateEnabled(true);
+            TextView title = mediaText(15, R.drawable.pill_text, R.font.outfit_medium);
+            title.setText(R.string.qs_airplay);
+            status = mediaText(12, R.drawable.vision_text_dim, R.font.outfit_regular);
+            lines.addView(title);
+            lines.addView(status);
+            LinearLayout.LayoutParams linesLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            linesLp.setMarginStart(dp(12));
+            line.addView(lines, linesLp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(6);
+            media.addView(line, lp);
+            row = line;
+        } else {
+            addSection(tiles, getString(R.string.qs_airplay));
+            row = addTile(tiles, R.drawable.ic_airplay, getString(R.string.qs_airplay), " ", null, 2);
+            icon = row.findViewById(R.id.icon);
+            status = row.findViewById(R.id.status);
+        }
+        Runnable show = () -> {
+            boolean on = AirPlay.enabled(this);
+            String from = airplay.streamingFrom();
+            String name = airplay.name();
+            if (!on) status.setText(R.string.qs_airplay_off);
+            else if (from != null) status.setText(getString(R.string.qs_airplay_showing, from));
+            else if (airplay.running() && name != null) status.setText(getString(R.string.qs_airplay_ready, name));
+            else status.setText(R.string.qs_airplay_starting);
+            status.setVisibility(View.VISIBLE);
+            row.setActivated(on);
+            if (vision) icon.setBackgroundResource(on ? R.drawable.airplay_badge : R.drawable.airplay_badge_off);
+        };
+        show.run();
+        row.setOnClickListener(v -> {
+            airplay.setEnabled(!AirPlay.enabled(this));
+            show.run();
+        });
+        airplayListener = show::run;
+        airplay.addListener(airplayListener);
+        if (AirPlay.enabled(this)) airplay.start();
     }
 
     // ---- paired Bluetooth devices ----------------------------------------------------------------------

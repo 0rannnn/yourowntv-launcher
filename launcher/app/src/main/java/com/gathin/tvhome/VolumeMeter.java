@@ -148,6 +148,7 @@ final class VolumeMeter {
     /** On the volume thread: one step further than the last count (or the level now), shown at once. */
     private void predict(int direction, long at) {
         if (!VolumeHold.externalOutput(service)) return;   // the TV's own speaker answers at once: nothing to do
+        if (VolumeCurve.active(service)) return;   // a WiiM on the curve: VolumeHold shows the number it sets
         int now = level();
         if (now < 0) return;
         int step = 1;
@@ -168,13 +169,11 @@ final class VolumeMeter {
         main.post(() -> show(shown, false));
     }
 
-    /** The network ramp set the device to this level (0-100): shown at once; the TV's own level follows a moment later. */
+    /** A WiiM set on the curve to this meter number (0-100): shown at once (VolumeCurve keeps it while the WiiM settles). */
     static void shown(int level) {
         VolumeMeter meter = active;
         if (meter == null) return;
-        meter.predictedDirection = level >= Math.max(0, meter.last) ? 1 : -1;
-        meter.predicted = level;
-        meter.predictedAt = android.os.SystemClock.uptimeMillis();
+        meter.predicted = -1;
         meter.last = level;
         meter.main.post(() -> meter.show(level, false));
     }
@@ -254,7 +253,9 @@ final class VolumeMeter {
     /** On the volume thread: the level now; the meter shows it (on the main thread) when it moved or a key asked. */
     private void check(boolean fromKey) {
         int now = level();
-        if (lagging(now)) return;   // rapid presses on an external device: the count stays on screen
+        // A WiiM on the louder curve: the meter shows the curve's number for the WiiM's level, not the WiiM's own.
+        if (now > 0 && VolumeCurve.active(service)) now = VolumeCurve.shown(now);
+        else if (lagging(now)) return;   // rapid presses on an external device: the count stays on screen
         if (!fromKey && now == last) return;
         last = now;
         boolean muted;
@@ -264,7 +265,8 @@ final class VolumeMeter {
             muted = false;
         }
         boolean isMuted = muted;
-        main.post(() -> show(now, isMuted));
+        int level = now;
+        main.post(() -> show(level, isMuted));
     }
 
     /** On the main thread: the meter drawn for this level. */
