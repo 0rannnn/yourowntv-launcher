@@ -99,19 +99,51 @@ final class Keystone {
         }
     }
 
-    /** Puts saved corners back; true when the service took them. */
+    /** The picture the corners are measured on (the keystone engine's 1080p plane, seen in its logs). */
+    private static final int W = 1920, H = 1080;
+
+    /**
+     * Saved corners in the form setKeystoneSets wants. getKeystoneSets reports how far each corner has moved in
+     * (top-left, top-right, bottom-left, bottom-right; no signs), but setKeystoneSets takes where each corner sits on
+     * the 1920 x 1080 plane: sending the read values back unchanged put three corners off the screen and the engine
+     * refused them ("updateTrapezoid CheckLimit error", 2026-12-05), so presets did nothing.
+     */
+    static Point[] toPositions(Point[] inset) {
+        // Always 8 points: the service drops any other count without a word ("points size: 4", answers -1).
+        Point[] out = new Point[Math.max(8, inset.length)];
+        for (int i = 0; i < out.length; i++) {
+            Point p = i < inset.length ? inset[i] : new Point(0, 0);
+            int x = Math.abs(p.x), y = Math.abs(p.y);
+            switch (i) {
+                case 0: out[i] = new Point(x, y); break;               // top left
+                case 1: out[i] = new Point(W - x, y); break;           // top right
+                case 2: out[i] = new Point(x, H - y); break;           // bottom left
+                case 3: out[i] = new Point(W - x, H - y); break;       // bottom right
+                default: out[i] = new Point(p.x, p.y);
+            }
+        }
+        return out;
+    }
+
+    /** Puts saved corners back (as read by {@link #read}); true when the service took them. */
     static boolean write(Context context, Point[] points) {
         IBinder b = service(context);
-        if (b == null || points == null) return false;
+        if (b == null || points == null || points.length < 4) return false;
         Parcel data = Parcel.obtain(), reply = Parcel.obtain();
         try {
             data.writeInterfaceToken(DESCRIPTOR);
-            data.writeTypedArray(points, 0);
+            data.writeTypedArray(toPositions(points), 0);
             b.transact(SET_SETS, data, reply, 0);
             reply.readException();
             int result = reply.readInt();
-            Log.i(TAG, "corners set, result " + result);
-            return true;
+            // The service answers 0 even when the engine refuses the corners: check they are there now.
+            Point[] now = read(context);
+            boolean took = now != null && now.length >= 4;
+            for (int i = 0; took && i < 4; i++) {
+                took = Math.abs(now[i].x) == Math.abs(points[i].x) && Math.abs(now[i].y) == Math.abs(points[i].y);
+            }
+            Log.i(TAG, "corners set, result " + result + (took ? ", in place" : ", NOT taken: " + (now == null ? "?" : encode(now))));
+            return took;
         } catch (Exception e) {
             Log.w(TAG, "write failed", e);
             return false;

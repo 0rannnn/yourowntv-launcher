@@ -11,6 +11,7 @@ import android.util.Log;
  *   am broadcast -a com.gathin.tvhome.SHELL --es do panel      opens the quick panel (the Settings key's, for screenshots)
  *   am broadcast -a com.gathin.tvhome.SHELL --es do keystone   logs the projector's keystone corners (tvhome-keystone)
  *   am broadcast -a com.gathin.tvhome.SHELL --es do keystone-rewrite   writes the corners back unchanged (tests the write)
+ *   am broadcast -a com.gathin.tvhome.SHELL --es do keystone-set --es to "x,y;x,y;x,y;x,y"   applies corners as read
  *   am broadcast -a com.gathin.tvhome.SHELL --es do lang --es to iw   switches Home's language (iw / en)
  */
 public class ShellHooks extends BroadcastReceiver {
@@ -29,6 +30,14 @@ public class ShellHooks extends BroadcastReceiver {
                 Point[] after = Keystone.read(context);
                 Log.i("tvhome-keystone", "rewrite " + (ok ? "ok" : "failed") + ", now "
                         + (after == null ? "?" : Keystone.encode(after)));
+                pending.finish();
+            }).start();
+        } else if ("keystone-set".equals(what)) {
+            PendingResult pending = goAsync();
+            String to = intent.getStringExtra("to");
+            new Thread(() -> {
+                boolean ok = Keystone.write(context, Keystone.decode(to));
+                Log.i("tvhome-keystone", "set " + to + ": " + (ok ? "ok" : "failed"));
                 pending.finish();
             }).start();
         } else if ("keystone".equals(what)) {
