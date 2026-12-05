@@ -182,6 +182,12 @@ public final class QuickSettingsActivity extends Activity {
         // Troubleshooting: the computer reaches this TV from anywhere (Tailscale + the repair channel), and a report.
         View fix = addTile(tiles, R.drawable.ic_troubleshoot, getString(R.string.qs_fix), null, null);
         fix.setOnClickListener(v -> showFixCard());
+        // Add a TV: the setup app on this TV puts itself on another TV in the house over the network (its ShareActivity).
+        Intent share = new Intent().setClassName("com.gathin.kit", "com.gathin.kit.ShareActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (getPackageManager().resolveActivity(share, 0) != null) {
+            addTile(tiles, R.drawable.ic_add_tv, getString(R.string.qs_add_tv), null, listOf(share));
+        }
         // A TV whose own home (Google TV) stays installed under ours: reached only from here, on purpose; the Home
         // key and the redirect keep it out of sight otherwise (HomeKeyService).
         if (vision && HomeKeyService.stockHomeComponent(this) != null) {
