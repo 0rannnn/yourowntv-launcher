@@ -42,7 +42,7 @@ import org.json.JSONObject;
  * the media stream's, the one a TV plays everything on; a TV whose volume is set by a receiver or soundbar (fixed
  * volume) shows that instead of a number.
  *
- * The theme's {@code volume_meter: false} turns it off.
+ * Off by default (2026-12-06); the theme's {@code volume_meter: true} turns it on.
  */
 final class VolumeMeter {
     private static final String VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION";
@@ -195,7 +195,8 @@ final class VolumeMeter {
 
     private static boolean enabled(Context ctx) {
         JSONObject json = HeaderExtras.readConfig(ctx);
-        return json == null || json.optBoolean("volume_meter", true);
+        // Off unless a theme asks for it (Oran, 2026-12-06): the system's own volume bar shows instead.
+        return json != null && json.optBoolean("volume_meter", false);
     }
 
     private void start() {

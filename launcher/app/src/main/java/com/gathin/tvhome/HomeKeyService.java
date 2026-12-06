@@ -231,7 +231,7 @@ public class HomeKeyService extends AccessibilityService {
         settingsPanel = config.settingsKeyPanel;
         consumeVolumeKeys = config.consumeVolumeKeys;
         VolumeKeys.consuming = consumeVolumeKeys;
-        // Our own volume meter over any app (VolumeMeter); the theme's volume_meter: false turns it off.
+        // Our own volume meter over any app (VolumeMeter); off unless the theme sets volume_meter: true.
         VolumeMeter.attach(this);
         // The AirPlay receiver lives in this always-running process, so the TV is in the phone's list at any time.
         com.gathin.tvhome.airplay.AirPlay.startIfEnabled(this);
