@@ -35,7 +35,9 @@ final class NavSound {
     private NavSound(Context context, File file) {
         this.context = context.getApplicationContext();
         pool = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                // USAGE_GAME (the media volume), not ASSISTANCE_SONIFICATION: the Formovie keeps the system-sounds
+                // stream muted, so a sonification click was never heard there (2026-12-09).
+                .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         pool.setOnLoadCompleteListener((p, id, status) -> loaded = status == 0);
         sound = pool.load(file.getPath(), 1);

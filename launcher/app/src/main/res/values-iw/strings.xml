@@ -146,4 +146,8 @@
     <string name="race_countdown_hours">%1$d שע׳ %2$d דק׳</string>
     <string name="race_countdown_days">%1$d ימ׳ %2$d שע׳</string>
     <string name="last_opened">פתיחה אחרונה: %1$s</string>
+    <string name="update_prompt_title">גרסה חדשה זמינה להורדה!</string>
+    <string name="update_prompt_detail">גרסה %1$s זמינה (בטלוויזיה הזו מותקנת גרסה %2$s).</string>
+    <string name="update_prompt_download">להורדה</string>
+    <string name="update_prompt_later">לא עכשיו</string>
 </resources>

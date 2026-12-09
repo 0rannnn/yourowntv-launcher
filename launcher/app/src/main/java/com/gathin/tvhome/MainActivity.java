@@ -1137,6 +1137,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (!isFinishing()) recreate();
         });
         RingPulse.resume();
+        // A newer version online: the "new version available" card, on every return to Home until updated.
+        UpdatePrompt.onResume(this, root);
         if (HeaderExtras.themeFlag(this, "own_screensaver")) ServiceRepair.claimScreensaver(this);
         if (HeaderExtras.themeFlag(this, "keep_key_helper")) ServiceRepair.keepHomeKey(this);
         // The quick settings panel's language button: rebuild Home in the other language.
@@ -1473,6 +1475,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int code = event.getKeyCode();
             if (code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_RIGHT) navSound.keyPressed();
         }
+        // The "new version" card is up: its buttons get the keys, nothing of Home's own.
+        if (UpdatePrompt.showing() && UpdatePrompt.key(event)) return true;
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window.
         if (event.getKeyCode() >= 1000 && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()), null)) return true;
         if (handleSettingsKey(event)) return true;

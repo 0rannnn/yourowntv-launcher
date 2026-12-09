@@ -151,4 +151,8 @@
     <!-- Cinematic top shelf (cinematic_home): the line under the focused dock app's name; %1$s is when it was
          last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
     <string name="last_opened">Last opened %1$s</string>
+    <string name="update_prompt_title">A new version is available to download!</string>
+    <string name="update_prompt_detail">Version %1$s is available (this TV has version %2$s).</string>
+    <string name="update_prompt_download">Download</string>
+    <string name="update_prompt_later">Not now</string>
 </resources>
