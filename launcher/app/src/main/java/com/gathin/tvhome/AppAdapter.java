@@ -382,11 +382,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     new ComponentName(ctx, HomeSettingsActivity.class), null,
                     ctx.getDrawable(R.drawable.ic_home_settings), null, 0));
         }
-        // dock_extras: ⚙ for the quick panel and "…" for every app (the App library) close the row, as on tvOS.
+        // ⚙ for the quick panel closes the row in every theme (Oran, 2026-12-09), so the panel is a D-pad press
+        // away without the remote's Settings button (a keyboard, a game pad, a phone remote).
+        fresh.add(new Entry(Entry.PANEL, ctx.getString(R.string.tv_settings),
+                new ComponentName(ctx, QuickSettingsActivity.class), null,
+                mark(R.drawable.ic_settings), null, 0));
+        // dock_extras: "…" for every app (the App library) after it, as on tvOS.
         if (dockExtras) {
-            fresh.add(new Entry(Entry.PANEL, ctx.getString(R.string.tv_settings),
-                    new ComponentName(ctx, QuickSettingsActivity.class), null,
-                    mark(R.drawable.ic_settings), null, 0));
             fresh.add(new Entry(Entry.LIBRARY, ctx.getString(R.string.app_library),
                     new ComponentName(ctx, MainActivity.class), null,
                     mark(R.drawable.ic_more), null, 0));
@@ -765,6 +767,26 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     String packageAt(int position) {
         return position >= 0 && position < items.size() ? items.get(position).pkg : null;
+    }
+
+    /** carousel_home (CarouselHome): what kind of tile this is (Entry.APP, CARD, PANEL ...), -1 past the end. */
+    int kindAt(int position) {
+        return position >= 0 && position < items.size() ? items.get(position).kind : -1;
+    }
+
+    /** carousel_home: the tile's square icon, or null (a TV app may have only a banner). */
+    Drawable iconAt(int position) {
+        return position >= 0 && position < items.size() ? items.get(position).icon : null;
+    }
+
+    /** carousel_home: the tile's wide banner, or null. */
+    Drawable bannerAt(int position) {
+        return position >= 0 && position < items.size() ? items.get(position).banner : null;
+    }
+
+    /** carousel_home: opens the tile at this position, as pressing OK on it in the grid does. */
+    void launchAt(int position) {
+        if (position >= 0 && position < items.size()) launch(items.get(position));
     }
 
     /** The tile's artwork, its banner or else its icon, for the cinematic shelf's backdrop (HeroArt). */

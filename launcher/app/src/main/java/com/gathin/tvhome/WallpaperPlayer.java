@@ -5,6 +5,11 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -289,7 +294,53 @@ final class WallpaperPlayer {
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
         image.setImageBitmap(bitmap);
+        if (surface != null) paintSurface();
         if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+    }
+
+    /** useSurface(): the picture's own surface behind Home's window, or null. */
+    private SurfaceView surface;
+
+    /**
+     * Puts the picture on a surface of its own behind Home's window, instead of in the window. The display hardware
+     * then lays the picture under Home, and a Home that redraws every frame (carousel_home's turning ring) no longer
+     * redraws the whole picture each time: on the projector that full-screen draw alone took half of a frame's time.
+     */
+    void useSurface() {
+        if (surface != null || image.getParent() != root) return;
+        surface = new SurfaceView(root.getContext());
+        surface.getHolder().setFormat(PixelFormat.OPAQUE);
+        surface.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(SurfaceHolder holder) { paintSurface(); }
+            @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) { paintSurface(); }
+            @Override public void surfaceDestroyed(SurfaceHolder holder) { }
+        });
+        root.addView(surface, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        image.setVisibility(View.GONE);
+    }
+
+    /** Draws the picture on its surface, cropped to fill it as the ImageView's CENTER_CROP does. */
+    private void paintSurface() {
+        if (surface == null || !surface.getHolder().getSurface().isValid()) return;
+        Canvas c = null;
+        try {
+            c = surface.getHolder().lockCanvas();
+            if (c == null) return;
+            c.drawColor(0xFF000000 | backgroundColor);
+            Bitmap b = current;
+            if (b != null && !b.isRecycled()) {
+                float scale = Math.max(c.getWidth() / (float) b.getWidth(), c.getHeight() / (float) b.getHeight());
+                int sw = Math.round(c.getWidth() / scale), sh = Math.round(c.getHeight() / scale);
+                int sx = (b.getWidth() - sw) / 2, sy = (b.getHeight() - sh) / 2;
+                c.drawBitmap(b, new Rect(sx, sy, sx + sw, sy + sh), new Rect(0, 0, c.getWidth(), c.getHeight()),
+                        new Paint(Paint.FILTER_BITMAP_FLAG));
+            }
+        } catch (RuntimeException e) {
+            Log.w("WallpaperPlayer", "surface: " + e);
+        } finally {
+            if (c != null) surface.getHolder().unlockCanvasAndPost(c);
+        }
     }
 
     /**

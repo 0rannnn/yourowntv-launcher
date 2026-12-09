@@ -214,6 +214,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private SwitchHome sw;
     /** The theme's ds_home: the two-screen handheld layout; null otherwise. */
     private DsHome ds;
+    /** The theme's carousel_home: the turning ring of round apps; null otherwise. */
+    private CarouselHome carousel;
     /** LauncherLocale.revision this Home was built with; a different one in onResume rebuilds it. */
     private int localeRevision;
     /** Hebrew bar: sizes and places the greeting against the clock, after layout and after a new greeting text. */
@@ -952,9 +954,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ds = new DsHome(this, root, grid, hero, takeCornerButtons(), () -> focusTile(lastFocused),
                     this::onLibraryRequested, () -> startActivity(new Intent(this, QuickSettingsActivity.class)));
             glass.setVisibility(View.GONE);
+        } else if (CarouselHome.on(this)) {
+            carousel = new CarouselHome(this, root, grid, hero, takeCornerButtons(), adapter, this::onLibraryRequested,
+                    () -> startActivity(new Intent(this, QuickSettingsActivity.class)),
+                    () -> { if (navSound != null) navSound.focusMoved(); });
+            greetingColor = 0xFFFFFFFF;   // the big greeting is solid white, not the header's dimmed one
+            if (wallpaperPlayer != null) wallpaperPlayer.useSurface();
+            glass.setVisibility(View.GONE);
         }
         // The console bars give these buttons their own focus (a white disc): this zoom would replace it.
-        if (advancedEffects && ps5 == null && sw == null && ds == null) {
+        if (advancedEffects && ps5 == null && sw == null && ds == null && carousel == null) {
             List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
@@ -2683,6 +2692,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ds.focusBar();
             return;
         }
+        if (carousel != null) {
+            carousel.focusBar();
+            return;
+        }
         View to = topBarEntry != null ? topBarEntry : findViewById(R.id.btnSettings);
         if (to != null) to.requestFocus();
     }
@@ -2833,6 +2846,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void focusTile(int position) {
+        if (carousel != null) {
+            carousel.focus();
+            return;
+        }
         libraryFocusPending = false;
         cancelPendingFocusScroll();
         if (adapter.appCount() == 0) {
