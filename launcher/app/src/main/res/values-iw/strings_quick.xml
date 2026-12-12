@@ -34,6 +34,13 @@
     <string name="qs_phone_steps">סורקים את הקוד במצלמה של הטלפון (באותה רשת Wi-Fi), ואז מקלידים את הקוד:</string>
     <string name="qs_phone_unavailable">עורך הטלפון לא נפתח. להפעיל מחדש את הטלוויזיה ולנסות שוב.</string>
     <string name="qs_bt_devices">מכשירי בלוטות\'</string>
+    <string name="qs_bt_accessories">שלטים ואביזרים</string>
+    <string name="qs_bt_accessories_hint">צימוד או חיבור של שלט, רמקול או אוזניות</string>
+    <string name="qs_bt_off">הבלוטות\' כבוי</string>
+    <string name="qs_bt_off_hint">יש להפעיל אותו כדי להשתמש בשלט בלוטות\'</string>
+    <string name="qs_bt_stopped">הבלוטות\' הפסיק לעבוד</string>
+    <string name="qs_bt_stopped_hint">השלט לא יכול להתחבר · לחצו פעמיים להפעלה מחדש</string>
+    <string name="bt_guard_restarting">הבלוטות\' הפסיק לעבוד ולכן השלט לא מתחבר. מפעיל מחדש כדי לתקן…</string>
     <string name="qs_connected">מחובר</string>
     <string name="qs_not_connected">לא מחובר</string>
     <string name="qs_resume">המשך ניגון</string>

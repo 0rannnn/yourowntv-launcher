@@ -2,26 +2,21 @@ plugins {
     id 'com.android.application'
 }
 
-// The pack's version, one number for the launcher and the setup app (and version.json online): every commit of
-// phone-kit and wallpaper-editor plus this launcher's own commits since the original project (origin/main..HEAD).
-// It only goes up, so "install -r" always takes the newer build. Without git (or those folders) it stays 9 / 3.0.
-def packVersion = {
+// The V line (Oran, 2026-12-12): a new start, signed with this PC's key. Every commit after V1_START is one step:
+// V1.0, V1.1 ... V1.9, then V2.0, V2.1 and so on (ten steps per whole number). The first commit after V1_START is V1.0.
+// Without git it stays V1.0.
+def V1_START = 'c25842b6'
+def vStep = {
     try {
-        def count = { File dir, String range ->
-            def p = ['git', '-C', dir.path, 'rev-list', '--count', range].execute()
-            def out = p.text.trim()
-            p.waitFor()
-            if (p.exitValue() != 0) throw new GradleException('git ' + dir)
-            out.toInteger()
-        }
-        File launcherRepo = rootDir.parentFile
-        File workspace = launcherRepo.parentFile
-        return count(launcherRepo, 'origin/main..HEAD') + count(new File(workspace, 'phone-kit'), 'HEAD') +
-                count(new File(workspace, 'wallpaper-editor'), 'HEAD')
+        def p = ['git', '-C', rootDir.parentFile.path, 'rev-list', '--count', V1_START + '..HEAD'].execute()
+        def out = p.text.trim()
+        p.waitFor()
+        return p.exitValue() == 0 ? Math.max(0, out.toInteger() - 1) : 0
     } catch (Exception ignored) {
-        return null
+        return 0
     }
 }()
+def vName = 'V' + (1 + vStep.intdiv(10)) + '.' + (vStep % 10)
 
 android {
     namespace 'com.gathin.tvhome'
@@ -32,8 +27,9 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode packVersion ?: 9
-        versionName packVersion != null ? String.valueOf(packVersion) : '3.0'
+        // Above every pack number of the old line (up to 102), and up by one with each V step.
+        versionCode 1000 + vStep
+        versionName vName
         // The AirPlay receiver's one native part (FairPlay key decryption, src/main/cpp): 32-bit ARM (the projector,
         // the Xiaomi) and 64-bit ARM (newer TVs).
         ndk {

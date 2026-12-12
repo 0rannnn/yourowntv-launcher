@@ -1243,17 +1243,29 @@ public final class QuickSettingsActivity extends Activity {
         }
         restartArmedAt = 0;
         button.setActivated(false);
-        try {
-            getPackageManager().getPackageInfo("com.gathin.kit", 0);
-        } catch (PackageManager.NameNotFoundException e) {
+        if (!requestRestart(this)) {
             Toast.makeText(this, R.string.qs_restart_unavailable, Toast.LENGTH_LONG).show();
             return;
         }
-        android.app.PendingIntent auth = android.app.PendingIntent.getBroadcast(this, 0,
-                new Intent("com.gathin.tvhome.AUTH").setPackage(getPackageName()),
-                android.app.PendingIntent.FLAG_IMMUTABLE);
-        sendBroadcast(new Intent("com.gathin.kit.action.REBOOT").setPackage("com.gathin.kit").putExtra("auth", auth));
         Toast.makeText(this, R.string.qs_restart_now, Toast.LENGTH_LONG).show();
+    }
+
+    /**
+     * Asks the setup app to restart the TV, with a PendingIntent only this app can make as proof the request is
+     * ours. False when the setup app is not on this TV. Also used by BluetoothGuard.
+     */
+    static boolean requestRestart(Context context) {
+        try {
+            context.getPackageManager().getPackageInfo("com.gathin.kit", 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        android.app.PendingIntent auth = android.app.PendingIntent.getBroadcast(context, 0,
+                new Intent("com.gathin.tvhome.AUTH").setPackage(context.getPackageName()),
+                android.app.PendingIntent.FLAG_IMMUTABLE);
+        context.sendBroadcast(new Intent("com.gathin.kit.action.REBOOT").setPackage("com.gathin.kit")
+                .putExtra("auth", auth));
+        return true;
     }
 
     // ---- Keystone presets ----------------------------------------------------------------------------
@@ -1478,8 +1490,24 @@ public final class QuickSettingsActivity extends Activity {
         } catch (SecurityException e) {
             bonded = null;   // BLUETOOTH_CONNECT not granted
         }
-        if (bonded == null || bonded.isEmpty()) return;
+        // The section is always there (Oran, 2026-12-12): it vanished whenever Bluetooth was off or had died, and with
+        // it the way to the remote. Its first row says what is wrong, or opens Remotes & Accessories.
         addSection(tiles, getString(R.string.qs_bt_devices));
+        if (BluetoothGuard.dead(this)) {
+            // Wanted but not running: the stack has died (BluetoothGuard). Only a restart brings it back; two presses,
+            // like the Restart button.
+            View row = addTile(tiles, R.drawable.ic_bluetooth, getString(R.string.qs_bt_stopped),
+                    getString(R.string.qs_bt_stopped_hint), null, 2);
+            row.setOnClickListener(this::restartPressed);
+            row.findViewById(R.id.icon).setAlpha(0.45f);
+        } else if (adapter == null || !adapter.isEnabled()) {
+            addTile(tiles, R.drawable.ic_bluetooth, getString(R.string.qs_bt_off), getString(R.string.qs_bt_off_hint),
+                    bluetoothTargets(this), 2).findViewById(R.id.icon).setAlpha(0.45f);
+        } else {
+            addTile(tiles, R.drawable.ic_bluetooth, getString(R.string.qs_bt_accessories),
+                    getString(R.string.qs_bt_accessories_hint), bluetoothTargets(this), 2);
+        }
+        if (bonded == null || bonded.isEmpty()) return;
         for (BluetoothDevice device : bonded) {
             String name;
             try {
@@ -1511,6 +1539,14 @@ public final class QuickSettingsActivity extends Activity {
                 adapter.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
                     @Override
                     public void onServiceConnected(int which, BluetoothProfile proxy) {
+                        // The panel closed before the proxy came: close it now, or it is never closed.
+                        if (isDestroyed()) {
+                            try {
+                                adapter.closeProfileProxy(which, proxy);
+                            } catch (RuntimeException ignored) {
+                            }
+                            return;
+                        }
                         proxies.put(which, proxy);
                         try {
                             for (BluetoothDevice d : proxy.getConnectedDevices()) markConnected(d.getAddress());

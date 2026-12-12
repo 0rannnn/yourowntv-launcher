@@ -16,6 +16,15 @@
     <string name="qs_phone_steps">Scan the code with the phone\'s camera (same Wi-Fi), then type this code:</string>
     <string name="qs_phone_unavailable">The phone editor could not start. Restart the TV and try again.</string>
     <string name="qs_bt_devices">Bluetooth devices</string>
+    <!-- The first row of the Bluetooth devices section, always shown (QuickSettingsActivity.addPairedDevices). -->
+    <string name="qs_bt_accessories">Remotes &amp; accessories</string>
+    <string name="qs_bt_accessories_hint">Pair or connect a remote, speaker or headphones</string>
+    <string name="qs_bt_off">Bluetooth is off</string>
+    <string name="qs_bt_off_hint">Turn it on to use a Bluetooth remote</string>
+    <string name="qs_bt_stopped">Bluetooth stopped working</string>
+    <string name="qs_bt_stopped_hint">The remote cannot connect · press twice to restart</string>
+    <!-- BluetoothGuard: shown for 3 seconds before it restarts the TV. -->
+    <string name="bt_guard_restarting">Bluetooth stopped working, so the remote cannot connect. Restarting to fix it…</string>
     <string name="qs_connected">Connected</string>
     <string name="qs_not_connected">Not connected</string>
     <string name="qs_resume">Resume</string>

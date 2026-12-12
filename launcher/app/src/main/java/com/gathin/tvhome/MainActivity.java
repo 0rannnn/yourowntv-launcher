@@ -1141,6 +1141,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         UpdatePrompt.onResume(this, root);
         if (HeaderExtras.themeFlag(this, "own_screensaver")) ServiceRepair.claimScreensaver(this);
         if (HeaderExtras.themeFlag(this, "keep_key_helper")) ServiceRepair.keepHomeKey(this);
+        // bluetooth_guard: Bluetooth that died in standby is noticed when Home comes back (BluetoothGuard).
+        BluetoothGuard.watch(this);
+        BluetoothGuard.checkSoon(getApplicationContext());
         // The quick settings panel's language button: rebuild Home in the other language.
         if (localeRevision != LauncherLocale.revision) {
             localeRevision = LauncherLocale.revision;

@@ -97,6 +97,15 @@ public class HomeKeyService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         running = this;
+        // bluetooth_guard: this helper is bound from boot on, with Home in front or not, so the guard lives here too.
+        UserManager userState = getSystemService(UserManager.class);
+        if (userState == null || userState.isUserUnlocked()) {
+            try {
+                BluetoothGuard.watch(this);
+            } catch (RuntimeException ignored) {
+                // the theme could not be read yet; Home starts the guard
+            }
+        }
         settingsScancodes = getResources().getIntArray(R.array.settings_key_scancodes);
         // The service is directBootAware: Android 11 skips a service that is not while the user is still
         // locked at boot, writes accessibility_enabled=0 and, on TCL G03 firmware, never binds it after the

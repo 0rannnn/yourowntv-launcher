@@ -27,8 +27,16 @@ final class AppUpdates {
     private AppUpdates() {
     }
 
-    /** Our setup app's version, the pack's number ("75"), or null when it is not installed or has no number. */
+    /**
+     * The version on our setup app's tile: this Home's own V number (V1.0, V1.1 ... V1.9, V2.0, from build.gradle) on
+     * the V line, else the setup app's pack number ("75"); null when neither is known.
+     */
     static String kitVersion(Context ctx) {
+        try {
+            String own = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
+            if (own != null && own.matches("V\\d+\\.\\d")) return own;
+        } catch (Exception ignored) {
+        }
         try {
             String name = ctx.getPackageManager().getPackageInfo(KIT, 0).versionName;
             return name != null && name.matches("\\d+") ? name : null;
