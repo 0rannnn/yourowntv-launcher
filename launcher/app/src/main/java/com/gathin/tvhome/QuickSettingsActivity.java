@@ -129,6 +129,17 @@ public final class QuickSettingsActivity extends Activity {
         View gear = findViewById(R.id.qsGear);
         gear.setOnClickListener(v -> open(listOf(SystemSettings.intent(this, Settings.ACTION_SETTINGS))));
         findViewById(R.id.qsRestart).setOnClickListener(this::restartPressed);
+        // The setup app straight from here (Oran, 2026-12-12), opened with nothing starting by itself (its show_choice):
+        // from the apps list its countdown would begin an install or update a few seconds later.
+        View setup = findViewById(R.id.qsSetup);
+        Intent setupApp = getPackageManager().getLeanbackLaunchIntentForPackage("com.gathin.kit");
+        if (setupApp == null) setupApp = getPackageManager().getLaunchIntentForPackage("com.gathin.kit");
+        if (setupApp == null) {
+            setup.setVisibility(View.GONE);
+        } else {
+            Intent target = setupApp.putExtra("show_choice", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            setup.setOnClickListener(v -> open(listOf(target)));
+        }
 
         GridLayout tiles = findViewById(R.id.tiles);
         // vision: six to a row, in three labelled groups (placeTiles), so each group is one tidy row.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon: the setup app (התקנת מסך הבית): a house with a down arrow, for the quick panel's top row. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="22dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M3.5,11.2L12,4l8.5,7.2M5.8,9.6V19.5h12.4V9.6" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12,9.5v6.5M9.3,13.6L12,16.3l2.7,-2.7" />
+</vector>

@@ -86,4 +86,5 @@
     <string name="qs_preset_stored">נשמר בפריסט %1$d · לחיצה ארוכה שומרת מחדש</string>
     <string name="qs_preset_applied">פריסט %1$d הוחל</string>
     <string name="qs_preset_failed">המקרן לא קיבל את הפריסט</string>
+    <string name="qs_setup_app">התקנת מסך הבית</string>
 </resources>

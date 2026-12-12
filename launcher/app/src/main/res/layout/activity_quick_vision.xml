@@ -133,6 +133,20 @@
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
+                <!-- The setup app (התקנת מסך הבית), opened straight from here; gone where it is not installed. -->
+                <ImageView
+                    android:id="@+id/qsSetup"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_setup_app"
+                    android:tint="@drawable/pill_text"
+                    android:background="@drawable/vision_toggle_bg"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:contentDescription="@string/qs_setup_app" />
+
                 <!-- Restart: the whole TV, after a second press (QuickSettingsActivity.restartPressed). -->
                 <ImageView
                     android:id="@+id/qsRestart"
