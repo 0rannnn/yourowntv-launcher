@@ -1121,6 +1121,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             registerReceiver(timeReceiver, timeFilter);
         }
+        if (bluetoothDot != null) {
+            IntentFilter btFilter = new IntentFilter(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(bluetoothStateReceiver, btFilter, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(bluetoothStateReceiver, btFilter);
+            }
+            bluetoothDot.setOn(BluetoothGuard.on(this));
+        }
         updateClockVisibility();
         tileRefresh.onStart();
     }
@@ -1390,6 +1399,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onStop();
         started = false;
         unregisterReceiver(timeReceiver);
+        if (bluetoothDot != null) {
+            try { unregisterReceiver(bluetoothStateReceiver); } catch (IllegalArgumentException ignored) { }
+        }
         handler.removeCallbacks(clockCheck);
         stopped = true;
         tileRefresh.onStop();
@@ -2781,6 +2793,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * A round Bluetooth button beside the network pill that opens the TV's "Remotes & Accessories" screen, or the
      * nearest Bluetooth screen this app may start (QuickSettingsActivity.bluetoothTargets). Left out when none resolves.
      */
+    /** The green dot on the Bluetooth button (config bluetooth_dot), or null; follows the adapter while Home is started. */
+    private StatusDot bluetoothDot;
+    private final BroadcastReceiver bluetoothStateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (bluetoothDot == null) return;
+            int state = intent.getIntExtra(android.bluetooth.BluetoothAdapter.EXTRA_STATE, -1);
+            bluetoothDot.setOn(state == android.bluetooth.BluetoothAdapter.STATE_ON);
+        }
+    };
+
     private void addBluetoothButton() {
         List<Intent> targets = QuickSettingsActivity.bluetoothTargets(this);
         if (targets.isEmpty()) return;
@@ -2789,6 +2811,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         button.setId(View.generateViewId());
         button.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_bluetooth, 0, 0, 0);
         button.setContentDescription(getString(R.string.qs_bluetooth));
+        if (getResources().getBoolean(R.bool.bluetooth_dot)) {
+            bluetoothDot = new StatusDot(0xFF34C759);
+            button.setForeground(bluetoothDot);
+            bluetoothDot.setOn(BluetoothGuard.on(this));
+        }
         button.setOnClickListener(v -> {
             if (!QuickSettingsActivity.startFirst(this, targets)) {
                 Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
