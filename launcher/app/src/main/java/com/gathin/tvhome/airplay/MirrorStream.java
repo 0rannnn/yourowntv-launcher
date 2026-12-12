@@ -250,16 +250,17 @@ final class MirrorStream {
             try {
                 int i = c.dequeueOutputBuffer(info, 20_000);
                 if (i >= 0) {
-                    c.releaseOutputBuffer(i, true);   // on screen now
-                } else if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    MediaFormat f = c.getOutputFormat();
-                    int w = f.getInteger(MediaFormat.KEY_WIDTH), h = f.getInteger(MediaFormat.KEY_HEIGHT);
-                    if (f.containsKey("crop-right") && f.containsKey("crop-left")) {
-                        w = f.getInteger("crop-right") - f.getInteger("crop-left") + 1;
-                        h = f.getInteger("crop-bottom") - f.getInteger("crop-top") + 1;
+                    // Behind (the TV was busy for a moment): when newer pictures are already decoded, the older ones
+                    // are skipped and only the newest goes on screen, so a delay never stays (Oran, 2026-12-12).
+                    int next;
+                    while ((next = c.dequeueOutputBuffer(info, 0)) >= 0) {
+                        c.releaseOutputBuffer(i, false);
+                        i = next;
                     }
-                    videoSize = new int[]{w, h};
-                    AirPlayActivity.relayout();
+                    c.releaseOutputBuffer(i, true);   // on screen now
+                    if (next == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) formatChanged(c);
+                } else if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    formatChanged(c);
                 }
             } catch (IllegalStateException e) {
                 return;   // released under us
@@ -267,6 +268,17 @@ final class MirrorStream {
                 return;
             }
         }
+    }
+
+    private void formatChanged(MediaCodec c) {
+        MediaFormat f = c.getOutputFormat();
+        int w = f.getInteger(MediaFormat.KEY_WIDTH), h = f.getInteger(MediaFormat.KEY_HEIGHT);
+        if (f.containsKey("crop-right") && f.containsKey("crop-left")) {
+            w = f.getInteger("crop-right") - f.getInteger("crop-left") + 1;
+            h = f.getInteger("crop-bottom") - f.getInteger("crop-top") + 1;
+        }
+        videoSize = new int[]{w, h};
+        AirPlayActivity.relayout();
     }
 
     /** Under lock. */

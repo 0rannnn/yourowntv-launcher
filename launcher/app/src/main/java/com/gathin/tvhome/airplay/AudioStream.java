@@ -32,6 +32,14 @@ final class AudioStream {
     private AudioTrack track;
     private volatile float db = lastDb;
     private int lastSeq = -1;
+    /**
+     * At most this much sound waits in the TV's player (120 ms at 44.1 kHz): above it a decoded piece is left out, so
+     * the sound catches up instead of drifting further behind the picture over a long session (the phone's clock and
+     * the TV's are never exactly the same).
+     */
+    private static final int MAX_QUEUED_FRAMES = 44100 * 120 / 1000;
+    private long framesWritten;
+    private volatile boolean restartCount;
 
     AudioStream(byte[] streamKey, byte[] eiv, int ct, int spf) throws Exception {
         this.key = streamKey;
@@ -89,6 +97,7 @@ final class AudioStream {
             t.play();
         } catch (Exception ignored) {
         }
+        restartCount = true;
         lastSeq = -1;
     }
 
@@ -226,7 +235,16 @@ final class AudioStream {
                 }
                 c.releaseOutputBuffer(i, false);
                 AudioTrack t = track;
-                if (t != null && n > 0) t.write(pcm, 0, n);
+                if (t != null && n > 0) {
+                    if (restartCount) {
+                        restartCount = false;
+                        framesWritten = 0;
+                    }
+                    long queued = framesWritten - (t.getPlaybackHeadPosition() & 0xFFFFFFFFL);
+                    if (queued > MAX_QUEUED_FRAMES) continue;   // behind: skip this piece and catch up
+                    int w = t.write(pcm, 0, n, AudioTrack.WRITE_NON_BLOCKING);
+                    if (w > 0) framesWritten += w / 4;
+                }
             } catch (Exception e) {
                 return;
             }

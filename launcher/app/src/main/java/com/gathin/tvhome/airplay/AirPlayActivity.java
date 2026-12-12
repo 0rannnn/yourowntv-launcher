@@ -29,6 +29,9 @@ public final class AirPlayActivity extends Activity implements SurfaceHolder.Cal
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // The TV's game mode while mirroring: its picture processing (motion smoothing and the like) adds a delay of
+        // its own; Android 11+ asks the TV to skip it (ALLM over HDMI, the panel's own low-latency mode built in).
+        if (android.os.Build.VERSION.SDK_INT >= 30) getWindow().setPreferMinimalPostProcessing(true);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         video = new SurfaceView(this);
