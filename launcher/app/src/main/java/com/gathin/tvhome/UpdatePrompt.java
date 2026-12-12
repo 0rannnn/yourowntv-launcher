@@ -75,10 +75,19 @@ final class UpdatePrompt {
         }, "update-check").start();
     }
 
-    /** This Home's pack number, or 0 for a build without one. */
+    /** 1001 is shown as "V1.1", 1010 as "V2.0"; an old pack number as it was. */
+    static String label(int version) {
+        if (version < 1000) return String.valueOf(version);
+        int step = version - 1000;
+        return "V" + (1 + step / 10) + "." + (step % 10);
+    }
+
+    /** This Home's version: its versionCode from V1.0 on (1000 + the step), else the old pack number; 0 without one. */
     private static int ownVersion(Context ctx) {
         try {
-            String name = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
+            android.content.pm.PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            if (info.getLongVersionCode() >= 1000) return (int) info.getLongVersionCode();
+            String name = info.versionName;
             return name != null && name.matches("\\d+") ? Integer.parseInt(name) : 0;
         } catch (Exception e) {
             return 0;
@@ -95,7 +104,7 @@ final class UpdatePrompt {
                 http.setReadTimeout(8000);
                 http.setUseCaches(false);
                 if (http.getResponseCode() != 200) continue;
-                return new JSONObject(read(http.getInputStream())).optInt("version", -1);
+                return new JSONObject(read(http.getInputStream())).optInt("code", -1);   // "code" since V1.0; older uploads had only the pack number
             } catch (Exception e) {
                 Log.i(TAG, site + ": " + e.getMessage());
             } finally {
@@ -148,8 +157,8 @@ final class UpdatePrompt {
 
         // The title is Oran's own words, in Hebrew on every TV; a TV in another language gets its translation below.
         TextView title = text(activity, "גרסה חדשה זמינה להורדה!", 28, R.string.font_medium, 0xFFFFFFFF);
-        TextView detail = text(activity, activity.getString(R.string.update_prompt_detail, String.valueOf(online),
-                String.valueOf(own)), 17, R.string.font_regular, 0xCCFFFFFF);
+        TextView detail = text(activity, activity.getString(R.string.update_prompt_detail, label(online),
+                label(own)), 17, R.string.font_regular, 0xCCFFFFFF);
         LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         card.addView(title, full);

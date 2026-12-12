@@ -2,19 +2,27 @@ plugins {
     id 'com.android.application'
 }
 
-// The V line (Oran, 2026-12-12): a new start, signed with this PC's key. Every commit after V1_START is one step:
-// V1.0, V1.1 ... V1.9, then V2.0, V2.1 and so on (ten steps per whole number). The first commit after V1_START is V1.0.
-// Without git it stays V1.0.
+// The V line (Oran, 2026-12-12): one version for the launcher and the setup app (com.gathin.kit), signed with this PC's
+// key. Every commit is one step: the launcher's after V1_START (the first of them is V1.0) plus the setup app's after
+// KIT_START (the first of them counts 0, too), in yourowntv-launcher and yourowntv-installer side by side. V1.0, V1.1 ... V1.9, then V2.0 (ten steps per
+// whole number); versionCode 1000 + step, above every pack number of the old line (up to 102). Both build.gradle files
+// count the same way, so the two apps always carry the same number. Without git (or the other folder) a part counts 0.
 def V1_START = 'c25842b6'
+def KIT_START = '9c63b91'
 def vStep = {
-    try {
-        def p = ['git', '-C', rootDir.parentFile.path, 'rev-list', '--count', V1_START + '..HEAD'].execute()
-        def out = p.text.trim()
-        p.waitFor()
-        return p.exitValue() == 0 ? Math.max(0, out.toInteger() - 1) : 0
-    } catch (Exception ignored) {
-        return 0
+    def count = { File dir, String range ->
+        try {
+            def p = ['git', '-C', dir.path, 'rev-list', '--count', range].execute()
+            def out = p.text.trim()
+            p.waitFor()
+            return p.exitValue() == 0 ? out.toInteger() : 0
+        } catch (Exception ignored) {
+            return 0
+        }
     }
+    File workspace = rootDir.parentFile.parentFile
+    return Math.max(0, count(new File(workspace, 'yourowntv-launcher'), V1_START + '..HEAD') - 1) +
+            Math.max(0, count(new File(workspace, 'yourowntv-installer'), KIT_START + '..HEAD') - 1)
 }()
 def vName = 'V' + (1 + vStep.intdiv(10)) + '.' + (vStep % 10)
 
