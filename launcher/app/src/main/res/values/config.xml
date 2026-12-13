@@ -160,6 +160,10 @@
          it is off or stuck. Follows the adapter live while Home is on screen. -->
     <bool name="bluetooth_dot">true</bool>
 
+    <!-- true: at about 4:00, in standby with nothing playing, the setup app closes the apps idling in memory
+         (NightlyCleanup), so the day starts with free memory. No restart. Needs the setup app (com.gathin.kit). -->
+    <bool name="nightly_cleanup">true</bool>
+
     <!-- A force stop of the launcher (Settings, a cleaner app, am force-stop) takes HomeKeyService and InputKeyService
          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
          Settings stays off. Needs WRITE_SECURE_SETTINGS, which build-and-install grants with RESTORE_KEY_SERVICES=1

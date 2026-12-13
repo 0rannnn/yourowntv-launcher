@@ -1299,6 +1299,14 @@ public final class QuickSettingsActivity extends Activity {
 
     /** Asks the setup app to turn Google Assistant on or off, with the same proof of origin as Restart. */
     static boolean requestAssistant(Context context, boolean on) {
+        return requestKit(context, "com.gathin.kit.action.ASSISTANT", new Intent().putExtra("on", on));
+    }
+
+    /**
+     * A request to the setup app, which holds the TV's ADB: the action, any extras, and a PendingIntent made here as
+     * proof that it comes from this launcher (the setup app also checks both are signed alike). False without it.
+     */
+    static boolean requestKit(Context context, String action, Intent extras) {
         try {
             context.getPackageManager().getPackageInfo("com.gathin.kit", 0);
         } catch (PackageManager.NameNotFoundException e) {
@@ -1307,8 +1315,9 @@ public final class QuickSettingsActivity extends Activity {
         android.app.PendingIntent auth = android.app.PendingIntent.getBroadcast(context, 0,
                 new Intent("com.gathin.tvhome.AUTH").setPackage(context.getPackageName()),
                 android.app.PendingIntent.FLAG_IMMUTABLE);
-        context.sendBroadcast(new Intent("com.gathin.kit.action.ASSISTANT").setPackage("com.gathin.kit")
-                .putExtra("on", on).putExtra("auth", auth));
+        Intent request = new Intent(action).setPackage("com.gathin.kit");
+        if (extras != null && extras.getExtras() != null) request.putExtras(extras.getExtras());
+        context.sendBroadcast(request.putExtra("auth", auth));
         return true;
     }
 

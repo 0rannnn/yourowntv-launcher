@@ -102,6 +102,7 @@ public class HomeKeyService extends AccessibilityService {
         if (userState == null || userState.isUserUnlocked()) {
             try {
                 BluetoothGuard.watch(this);
+                NightlyCleanup.schedule(getApplicationContext());
             } catch (RuntimeException ignored) {
                 // the theme could not be read yet; Home starts the guard
             }

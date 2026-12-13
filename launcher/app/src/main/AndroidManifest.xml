@@ -270,6 +270,11 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- The nightly memory cleanup's alarm (NightlyCleanup); only this app's own alarm reaches it. -->
+        <receiver
+            android:name=".NightlyCleanup"
+            android:exported="false" />
+
         <receiver
             android:name=".GuardConfig"
             android:exported="true"
