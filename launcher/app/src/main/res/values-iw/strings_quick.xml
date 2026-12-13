@@ -87,4 +87,5 @@
     <string name="qs_preset_applied">פריסט %1$d הוחל</string>
     <string name="qs_preset_failed">המקרן לא קיבל את הפריסט</string>
     <string name="qs_setup_app">התקנת מסך הבית</string>
+    <string name="qs_assistant">עוזר קולי</string>
 </resources>

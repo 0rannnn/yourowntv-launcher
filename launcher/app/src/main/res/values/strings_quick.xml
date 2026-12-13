@@ -99,4 +99,5 @@
     <string name="qs_preset_applied">Preset %1$d applied</string>
     <string name="qs_preset_failed">The projector did not take the preset</string>
     <string name="qs_setup_app">Home screen setup</string>
+    <string name="qs_assistant">Assistant</string>
 </resources>

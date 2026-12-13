@@ -240,6 +240,14 @@ public final class QuickSettingsActivity extends Activity {
             addSwitch(tiles, R.drawable.ic_nav_sound, R.drawable.ic_nav_sound_off, R.string.qs_nav_sound,
                     !HomeToggles.navMuted(this), on -> HomeToggles.setNavMuted(this, !on));
         }
+        // Google Assistant on or off (Oran, 2026-12-13): it holds about 90 MB while nobody talks to it. Switched by the
+        // setup app, which holds the TV's ADB (requestAssistant); shown only where both are installed.
+        if (assistantInstalled(this)) {
+            addSwitch(tiles, R.drawable.ic_assistant, R.drawable.ic_assistant_off, R.string.qs_assistant,
+                    assistantOn(this), on -> {
+                        if (!requestAssistant(this, on)) Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+                    });
+        }
         addSpotify(tiles);
         addAirPlay(tiles);
         addKeystonePresets(tiles);
@@ -1265,6 +1273,45 @@ public final class QuickSettingsActivity extends Activity {
      * Asks the setup app to restart the TV, with a PendingIntent only this app can make as proof the request is
      * ours. False when the setup app is not on this TV. Also used by BluetoothGuard.
      */
+    static final String ASSISTANT = "com.google.android.katniss";
+
+    /** Whether Google Assistant is on this TV (on or off) and the setup app is there to switch it. */
+    static boolean assistantInstalled(Context context) {
+        try {
+            context.getPackageManager().getPackageInfo("com.gathin.kit", 0);
+            context.getPackageManager().getApplicationInfo(ASSISTANT, PackageManager.MATCH_DISABLED_COMPONENTS);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** Google Assistant is on unless it was turned off (pm disable-user, what this switch does). */
+    static boolean assistantOn(Context context) {
+        try {
+            int state = context.getPackageManager().getApplicationEnabledSetting(ASSISTANT);
+            return state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                    && state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /** Asks the setup app to turn Google Assistant on or off, with the same proof of origin as Restart. */
+    static boolean requestAssistant(Context context, boolean on) {
+        try {
+            context.getPackageManager().getPackageInfo("com.gathin.kit", 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        android.app.PendingIntent auth = android.app.PendingIntent.getBroadcast(context, 0,
+                new Intent("com.gathin.tvhome.AUTH").setPackage(context.getPackageName()),
+                android.app.PendingIntent.FLAG_IMMUTABLE);
+        context.sendBroadcast(new Intent("com.gathin.kit.action.ASSISTANT").setPackage("com.gathin.kit")
+                .putExtra("on", on).putExtra("auth", auth));
+        return true;
+    }
+
     static boolean requestRestart(Context context) {
         try {
             context.getPackageManager().getPackageInfo("com.gathin.kit", 0);

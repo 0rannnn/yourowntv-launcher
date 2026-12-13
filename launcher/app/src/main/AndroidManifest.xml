@@ -39,6 +39,8 @@
     <queries>
         <!-- The setup app starts the shell watcher for holding a volume key when Home asks (VolumeHold). -->
         <package android:name="com.gathin.kit" />
+        <!-- Quick settings: the Assistant switch reads whether Google Assistant is on. -->
+        <package android:name="com.google.android.katniss" />
         <!-- Troubleshooting: whether Tailscale is installed, to open it. -->
         <package android:name="com.tailscale.ipn" />
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
